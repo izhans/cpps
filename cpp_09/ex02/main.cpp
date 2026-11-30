@@ -4,39 +4,15 @@
 #include <vector>
 #include <deque>
 
+//  ./PmergeMe 4447 801 20 3 4 5 4 8 90 42 54
+
 static bool validateAndCastNumber(std::string numStr, int &num);
 
 template <typename Container>
-bool isSorted(Container &container)
-{
-	if (container.size() < 2)
-		return true;
-
-	typename Container::const_iterator it = container.begin();
-	typename Container::const_iterator next = it;
-	++next;
-
-	while (next != container.end())
-	{
-		if (*it > *next)
-			return false;
-
-		++it;
-		++next;
-	}
-	return true;
-}
+static void print(Container &container, std::string title);
 
 template <typename Container>
-void print(Container &container, std::string title)
-{
-	std::cout << title << " [ ";
-
-	for (size_t i = 0; i < container.size(); i++)
-		std::cout << container[i] << " ";
-
-	std::cout << "]" << std::endl;
-}
+static bool isSorted(Container &container);
 
 int main(int argc, char *argv[])
 {
@@ -64,11 +40,12 @@ int main(int argc, char *argv[])
 
 	PmergeMe p;
 	
+	// sort vector
 	vector = p.sortVector(vector);
 	print(vector, "vector");
 	std::cout << std::boolalpha << "is vector sorted? " << isSorted(vector) << std::endl;
 	
-	// TODO sort deque
+	// sort deque
 	deque = p.sortDeque(deque);
 	print(deque, "deque");
 	std::cout << std::boolalpha << "is deque sorted? " << isSorted(deque) << std::endl;
@@ -82,4 +59,36 @@ static bool validateAndCastNumber(std::string numStr, int &num)
 	char extra;
 
 	return ((ss >> num) && !(ss >> extra) && num > 0);
+}
+
+template <typename Container>
+static void print(Container &container, std::string title)
+{
+	std::cout << title << " [ ";
+
+	for (size_t i = 0; i < container.size(); i++)
+		std::cout << container[i] << " ";
+
+	std::cout << "]" << std::endl;
+}
+
+template <typename Container>
+static bool isSorted(Container &container)
+{
+	if (container.size() < 2)
+		return true;
+
+	typename Container::const_iterator it = container.begin();
+	typename Container::const_iterator next = it;
+	++next;
+
+	while (next != container.end())
+	{
+		if (*it > *next)
+			return false;
+
+		++it;
+		++next;
+	}
+	return true;
 }
