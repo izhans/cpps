@@ -5,8 +5,38 @@
 #include <deque>
 
 static bool validateAndCastNumber(std::string numStr, int &num);
-static void printVec(std::vector<int> &list, std::string title);
-static bool isOrdered(std::vector<int> v);
+
+template <typename Container>
+bool isSorted(Container &container)
+{
+	if (container.size() < 2)
+		return true;
+
+	typename Container::const_iterator it = container.begin();
+	typename Container::const_iterator next = it;
+	++next;
+
+	while (next != container.end())
+	{
+		if (*it > *next)
+			return false;
+
+		++it;
+		++next;
+	}
+	return true;
+}
+
+template <typename Container>
+void print(Container &container, std::string title)
+{
+	std::cout << title << " [ ";
+
+	for (size_t i = 0; i < container.size(); i++)
+		std::cout << container[i] << " ";
+
+	std::cout << "]" << std::endl;
+}
 
 int main(int argc, char *argv[])
 {
@@ -33,13 +63,15 @@ int main(int argc, char *argv[])
 	}
 
 	PmergeMe p;
-	// TODO sort vector
-	vector = p.sortVector(vector);
-	// TODO sort deque
 	
-	// TODO validador de que está ordenado
-	printVec(vector, "vector");
-	std::cout << std::boolalpha << "is ordered? " << isOrdered(vector) << std::endl;
+	vector = p.sortVector(vector);
+	print(vector, "vector");
+	std::cout << std::boolalpha << "is vector sorted? " << isSorted(vector) << std::endl;
+	
+	// TODO sort deque
+	deque = p.sortDeque(deque);
+	print(deque, "deque");
+	std::cout << std::boolalpha << "is deque sorted? " << isSorted(deque) << std::endl;
 
 	return 0;
 }
@@ -50,29 +82,4 @@ static bool validateAndCastNumber(std::string numStr, int &num)
 	char extra;
 
 	return ((ss >> num) && !(ss >> extra) && num > 0);
-}
-
-static void printVec(std::vector<int> &list, std::string title)
-{
-	std::cout << title << " [ ";
-	for (size_t i = 0; i < list.size(); i++)
-	{
-		std::cout << list[i] << " ";
-	}
-	std::cout << "]\n";
-}
-
-static bool isOrdered(std::vector<int> v)
-{
-	for (size_t i = 1; i < v.size(); i++)
-	{
-		if (v[i] < v[i -1])
-		{
-			std::cout << "wrong order " << v[i -1] << " not < " << v[i] << std::endl;
-
-			return false;
-		}
-	}
-	
-	return true;
 }
