@@ -3,6 +3,8 @@
 #include <sstream>
 #include <vector>
 #include <deque>
+#include <ctime>
+#include <iomanip>
 
 //  ./PmergeMe 4447 801 20 3 4 5 4 8 90 42 54
 
@@ -18,19 +20,20 @@ int main(int argc, char *argv[])
 {
 	if (argc < 2)
 	{
-		std::cerr << "Usage ./PmergeMe n_1 n_2 n_3 ... n_n" << std::endl;
+		std::cerr << BOLD << RED << "Usage ./PmergeMe n_1 n_2 n_3 ... n_n" << std::endl;
 		return 1;
 	}
 
 	std::vector<int> vector;
 	std::deque<int> deque;
 
+	// take args
 	while (*(++argv))
 	{
 		int n;
 		if (!validateAndCastNumber(*argv, n))
 		{
-			std::cerr << "Invalid argument: " << *argv << std::endl;
+			std::cerr << BOLD << RED << "Invalid argument: " << *argv << std::endl;
 			return 1;
 		}
 		
@@ -39,17 +42,38 @@ int main(int argc, char *argv[])
 	}
 
 	PmergeMe p;
-	
-	// sort vector
-	vector = p.sortVector(vector);
-	print(vector, "vector");
-	std::cout << std::boolalpha << "is vector sorted? " << isSorted(vector) << std::endl;
-	
-	// sort deque
-	deque = p.sortDeque(deque);
-	print(deque, "deque");
-	std::cout << std::boolalpha << "is deque sorted? " << isSorted(deque) << std::endl;
+	clock_t start;
+	clock_t end;
+	double vectorTime;
+	double dequeTime;
 
+	// vector
+	start = clock();
+	std::vector<int> sortedVector = p.sortVector(vector);
+	end = clock();
+
+	vectorTime = static_cast<double>(end - start) / CLOCKS_PER_SEC;
+
+	// deque
+	start = clock();
+	std::deque<int> sortedDeque = p.sortDeque(deque);
+	end = clock();
+
+	dequeTime = static_cast<double>(end - start) / CLOCKS_PER_SEC;
+
+	// print output
+	print(vector, "Before:\t");
+
+	if (isSorted(sortedVector) && isSorted(sortedDeque))
+		print(sortedVector, "After:\t");
+	else
+		std::cout << BOLD << RED << "something went wrong and container is not ordered :o" << std::endl;
+
+	double toMs = 1000;
+	std::cout << std::fixed << std::setprecision(5);
+	std::cout << "Time to process a range of " << vector.size() << " elements with std::vector:\t" << vectorTime * toMs << " ms" << std::endl;
+	std::cout << "Time to process a range of " << deque.size() << " elements with std::deque: \t" << dequeTime * toMs << " ms" << std::endl;
+	
 	return 0;
 }
 
@@ -64,7 +88,7 @@ static bool validateAndCastNumber(std::string numStr, int &num)
 template <typename Container>
 static void print(Container &container, std::string title)
 {
-	std::cout << title << " [ ";
+	std::cout << YELLOW << BOLD << title << RESET << " [ ";
 
 	for (size_t i = 0; i < container.size(); i++)
 		std::cout << container[i] << " ";
